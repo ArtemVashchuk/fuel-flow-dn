@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FluentAssertions;
 using FuelFlow.Features.Vouchers.Import;
 using FuelFlow.Features.Vouchers;
@@ -20,6 +21,7 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
 {
     private readonly TestDatabaseFixture _fixture;
     private readonly Mock<IQrDecoder> _qrDecoderMock = new();
+    private string? _accessToken;
 
     public VoucherImportIntegrationTests(TestDatabaseFixture fixture)
     {
@@ -27,6 +29,76 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
         // Default mock setup for QR Decoder
         _qrDecoderMock.Setup(x => x.Decode(It.IsAny<SixLabors.ImageSharp.Image>()))
             .Returns("9018$2000$;99999600000020368126=4507101299?");
+    }
+
+    private async Task AuthenticateAdminAsync(HttpClient client)
+    {
+        if (_accessToken != null)
+        {
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+            return;
+        }
+
+        var phoneNumber = "+380991234568";
+
+        var sendCodeResponse = await client.PostAsJsonAsync("/api/auth/send-code", new { phoneNumber });
+        sendCodeResponse.EnsureSuccessStatusCode();
+
+        using var scope = _fixture.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var verificationCode = context.VerificationCodes
+            .Where(vc => vc.PhoneNumber == phoneNumber)
+            .OrderByDescending(vc => vc.CreatedAtUtc)
+            .First();
+
+        var verifyResponse = await client.PostAsJsonAsync("/api/auth/verify", new
+        {
+            phoneNumber,
+            code = verificationCode.Code
+        });
+
+        verifyResponse.EnsureSuccessStatusCode();
+        var verifyResult = await verifyResponse.Content.ReadFromJsonAsync<JsonElement>();
+        _accessToken = verifyResult.GetProperty("accessToken").GetString();
+
+        var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin", CancellationToken.None);
+        if (adminRole == null)
+        {
+            adminRole = new FuelFlow.Features.Auth.SharedModels.Role
+            {
+                Id = Guid.NewGuid(),
+                Name = "Admin",
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            context.Roles.Add(adminRole);
+            await context.SaveChangesAsync();
+        }
+
+        var user = await context.Users.FirstAsync(u => u.PhoneNumber == phoneNumber, CancellationToken.None);
+        user.RoleId = adminRole.Id;
+        user.UpdatedAtUtc = DateTime.UtcNow;
+        await context.SaveChangesAsync();
+
+        // Re-login to get token with Admin role claim
+        var sendCodeResponse2 = await client.PostAsJsonAsync("/api/auth/send-code", new { phoneNumber });
+        sendCodeResponse2.EnsureSuccessStatusCode();
+
+        var verificationCode2 = context.VerificationCodes
+            .Where(vc => vc.PhoneNumber == phoneNumber)
+            .OrderByDescending(vc => vc.CreatedAtUtc)
+            .First();
+
+        var verifyResponse2 = await client.PostAsJsonAsync("/api/auth/verify", new
+        {
+            phoneNumber,
+            code = verificationCode2.Code
+        });
+
+        verifyResponse2.EnsureSuccessStatusCode();
+        var verifyResult2 = await verifyResponse2.Content.ReadFromJsonAsync<JsonElement>();
+        _accessToken = verifyResult2.GetProperty("accessToken").GetString();
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -70,6 +142,7 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
     {
         // Arrange
         var client = CreateClient();
+        await AuthenticateAdminAsync(client);
         var pdfBytes = GenerateVoucherPdf("OKKO", "DP", 20, "17.06.2025", "99999600000020368126");
 
         using var content = new MultipartFormDataContent();
@@ -111,6 +184,7 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
     {
         // Arrange
         var client = CreateClient();
+        await AuthenticateAdminAsync(client);
         // Use a unique voucher number to avoid collision with previous test runs
         var voucherNum = "88888600000020368126";
         var pdfBytes = GenerateVoucherPdf("OKKO", "A95", 10, "20.12.2025", voucherNum);
@@ -154,6 +228,7 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
     {
         // Arrange
         var client = CreateClient();
+        await AuthenticateAdminAsync(client);
         // Generate an invalid voucher missing the voucher number (or non-matching number regex)
         var pdfBytes = GenerateVoucherPdf("OKKO", "LPG", 50, "15.08.2025", "INVALID_NUM");
 

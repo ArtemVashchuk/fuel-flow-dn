@@ -202,7 +202,10 @@ public sealed class ImportVouchersCommandHandler
                     ExpirationDate = parsed.ExpirationDate,
                     VoucherNumber = parsed.VoucherNumber,
                     QrPayload = parsed.QrPayload,
-                    CreatedAtUtc = DateTime.UtcNow
+                    CreatedAtUtc = DateTime.UtcNow,
+                    Status = SharedModels.VoucherStatus.Imported,
+                    ImportJobId = import.Id,
+                    UpdatedAtUtc = DateTime.UtcNow
                 };
 
                 _context.FuelVouchers.Add(voucher);
