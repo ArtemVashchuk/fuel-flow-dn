@@ -26,7 +26,7 @@ public sealed class PdfRenderer : IPdfRenderer
         if (pageCount == 0) return result;
 
         var firstPage = pdfPigDoc.GetPage(1);
-        int targetWidth  = (int)Math.Round(firstPage.Width  * Scale);
+        int targetWidth = (int)Math.Round(firstPage.Width * Scale);
         int targetHeight = (int)Math.Round(firstPage.Height * Scale);
         int pageDimOne = Math.Min(targetWidth, targetHeight);
         int pageDimTwo = Math.Max(targetWidth, targetHeight);
@@ -38,7 +38,7 @@ public sealed class PdfRenderer : IPdfRenderer
             cancellationToken.ThrowIfCancellationRequested();
 
             var pigPage = pdfPigDoc.GetPage(i + 1);
-            var words   = pigPage.GetWords().ToList();
+            var words = pigPage.GetWords().ToList();
 
             using var pageReader = docReader.GetPageReader(i);
             var rawBgra = pageReader.GetImage();
@@ -49,11 +49,11 @@ public sealed class PdfRenderer : IPdfRenderer
 
             result.Add(new PageRender
             {
-                PageNumber   = i + 1,
-                Image        = image,
-                WidthPoints  = pigPage.Width,
+                PageNumber = i + 1,
+                Image = image,
+                WidthPoints = pigPage.Width,
                 HeightPoints = pigPage.Height,
-                Words        = words
+                Words = words
             });
         }
 
