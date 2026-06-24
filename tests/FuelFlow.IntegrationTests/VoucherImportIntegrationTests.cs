@@ -165,7 +165,7 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
         // Verify DB values
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        
+
         var voucher = await db.FuelVouchers.FirstOrDefaultAsync(v => v.VoucherNumber == "99999600000020368126");
         voucher.Should().NotBeNull();
         voucher!.Provider.Should().Be("OKKO");
@@ -252,7 +252,7 @@ public class VoucherImportIntegrationTests : WebApplicationFactory<Program>, ICl
         // Verify Import Error is stored
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        
+
         var error = await db.VoucherImportErrors.FirstOrDefaultAsync(e => e.ImportId == result.ImportId);
         error.Should().NotBeNull();
         error!.ErrorMessage.Should().Contain("failed validation");

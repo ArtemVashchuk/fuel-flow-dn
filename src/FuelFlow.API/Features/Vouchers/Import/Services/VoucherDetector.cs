@@ -56,22 +56,22 @@ public sealed class VoucherDetector : IVoucherDetector
 
             var pdfBounds = new PdfRectangle(minX, minY, maxX, maxY);
 
-            var pixelLeft   = (int)Math.Floor(minX * scaleX);
-            var pixelRight  = (int)Math.Ceiling(maxX * scaleX);
-            var pixelTop    = (int)Math.Floor((page.HeightPoints - maxY) * scaleY);
+            var pixelLeft = (int)Math.Floor(minX * scaleX);
+            var pixelRight = (int)Math.Ceiling(maxX * scaleX);
+            var pixelTop = (int)Math.Floor((page.HeightPoints - maxY) * scaleY);
             var pixelBottom = (int)Math.Ceiling((page.HeightPoints - minY) * scaleY);
 
-            var pixelWidth  = pixelRight - pixelLeft;
+            var pixelWidth = pixelRight - pixelLeft;
             var pixelHeight = pixelBottom - pixelTop;
 
-            var cropLeft   = Math.Max(0, pixelLeft - PixelPadding);
-            var cropTop    = Math.Max(0, pixelTop - PixelPadding);
-            var cropWidth  = Math.Min(page.Image.Width - cropLeft, pixelWidth + 2 * PixelPadding);
+            var cropLeft = Math.Max(0, pixelLeft - PixelPadding);
+            var cropTop = Math.Max(0, pixelTop - PixelPadding);
+            var cropWidth = Math.Min(page.Image.Width - cropLeft, pixelWidth + 2 * PixelPadding);
             var cropHeight = Math.Min(page.Image.Height - cropTop, pixelHeight + 2 * PixelPadding);
 
             regions.Add(new VoucherRegion
             {
-                Bounds    = new Rectangle(cropLeft, cropTop, cropWidth, cropHeight),
+                Bounds = new Rectangle(cropLeft, cropTop, cropWidth, cropHeight),
                 PdfBounds = pdfBounds
             });
         }

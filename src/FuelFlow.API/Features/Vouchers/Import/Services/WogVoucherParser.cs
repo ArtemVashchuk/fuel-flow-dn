@@ -77,7 +77,7 @@ public sealed class WogVoucherParser : IVoucherProviderParser
         return await Task.FromResult(parsedVouchers);
     }
 
-        private static IReadOnlyList<Result> DecodeAllQrCodes(Image pageImage)
+    private static IReadOnlyList<Result> DecodeAllQrCodes(Image pageImage)
     {
         using var imageRgba32 = pageImage.CloneAs<Rgba32>();
         var reader = new ZXing.ImageSharp.BarcodeReader<Rgba32>
