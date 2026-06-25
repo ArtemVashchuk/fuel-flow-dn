@@ -72,7 +72,9 @@ jobs:
         run: dotnet restore FuelFlow.slnx
 
       - name: Build main projects
-        run: dotnet build src/FuelFlow.API src/FuelFlow.JobsWorker --no-restore --configuration Release
+        run: |
+          dotnet build src/FuelFlow.API --no-restore --configuration Release
+          dotnet build src/FuelFlow.JobsWorker --no-restore --configuration Release
 
       - name: Run integration tests
         run: dotnet test tests/FuelFlow.IntegrationTests --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory coverage/integration
@@ -107,7 +109,9 @@ jobs:
         run: dotnet format FuelFlow.slnx --verify-no-changes --verbosity detailed
 
       - name: Run static analysis
-        run: dotnet build src/FuelFlow.API src/FuelFlow.JobsWorker --no-restore --configuration Release /p:TreatWarningsAsErrors=true
+        run: |
+          dotnet build src/FuelFlow.API --no-restore --configuration Release /p:TreatWarningsAsErrors=true
+          dotnet build src/FuelFlow.JobsWorker --no-restore --configuration Release /p:TreatWarningsAsErrors=true
 
   docker-build:
     runs-on: ubuntu-latest
