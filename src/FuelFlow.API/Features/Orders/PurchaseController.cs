@@ -40,8 +40,8 @@ public sealed class PurchaseController : ControllerBase
         if (string.IsNullOrWhiteSpace(command.Provider))
             return BadRequest("Provider is required");
 
-        if (string.IsNullOrWhiteSpace(command.FuelType))
-            return BadRequest("FuelType is required");
+        if (string.IsNullOrWhiteSpace(command.FuelTypeId))
+            return BadRequest("FuelTypeId is required");
 
         if (command.Liters <= 0)
             return BadRequest("Liters must be greater than 0");

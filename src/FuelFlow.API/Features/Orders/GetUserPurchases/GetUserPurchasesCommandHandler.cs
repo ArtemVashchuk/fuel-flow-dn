@@ -44,7 +44,7 @@ public sealed class GetUserPurchasesCommandHandler
                 Id = order.Id,
                 ProductType = order.ProductType,
                 Provider = order.Provider,
-                FuelType = order.FuelType.ToString(),
+                FuelType = order.FuelTypeId,
                 Liters = order.Liters,
                 Quantity = order.Quantity,
                 Price = order.Price,
@@ -57,7 +57,7 @@ public sealed class GetUserPurchasesCommandHandler
                 {
                     Id = v.Id,
                     Provider = v.Provider,
-                    FuelType = v.FuelType.ToString(),
+                    FuelType = v.FuelTypeId,
                     Liters = v.Liters,
                     ExpirationDate = v.ExpirationDate,
                     VoucherNumber = v.VoucherNumber,

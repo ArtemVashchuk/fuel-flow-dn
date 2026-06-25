@@ -147,7 +147,7 @@ public sealed class ImportVouchersCommandHandler
             foreach (var parsed in parsedVouchers)
             {
                 bool isValid = parsed.Confidence >= 80 &&
-                               parsed.FuelType != FuelType.Unknown &&
+                               !string.IsNullOrEmpty(parsed.FuelTypeId) &&
                                parsed.Liters > 0 &&
                                parsed.ExpirationDate != default &&
                                !string.IsNullOrEmpty(parsed.VoucherNumber) &&
@@ -155,7 +155,7 @@ public sealed class ImportVouchersCommandHandler
 
                 if (!isValid)
                 {
-                    var errMsg = $"Voucher failed validation. Confidence: {parsed.Confidence}. FuelType: {parsed.FuelType}, Liters: {parsed.Liters}, Expiry: {parsed.ExpirationDate}, Number: {parsed.VoucherNumber}, QR Payload: {parsed.QrPayload}.";
+                    var errMsg = $"Voucher failed validation. Confidence: {parsed.Confidence}. FuelTypeId: {parsed.FuelTypeId}, Liters: {parsed.Liters}, Expiry: {parsed.ExpirationDate}, Number: {parsed.VoucherNumber}, QR Payload: {parsed.QrPayload}.";
                     _logger.LogWarning("Page {PageNumber}: {ErrorMessage}", page.PageNumber, errMsg);
 
                     var importError = new VoucherImportError
@@ -197,7 +197,7 @@ public sealed class ImportVouchersCommandHandler
                 {
                     Id = Guid.NewGuid(),
                     Provider = parsed.Provider,
-                    FuelType = parsed.FuelType,
+                    FuelTypeId = parsed.FuelTypeId,
                     Liters = parsed.Liters,
                     ExpirationDate = parsed.ExpirationDate,
                     VoucherNumber = parsed.VoucherNumber,

@@ -295,11 +295,11 @@ namespace FuelFlow.API.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
-                    b.Property<string>("FuelType")
+                    b.Property<string>("FuelTypeId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("fuel_type");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("fuel_type_id");
 
                     b.Property<DateTime?>("FulfilledAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1166,11 +1166,11 @@ namespace FuelFlow.API.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("fuel_subtype");
 
-                    b.Property<string>("FuelType")
+                    b.Property<string>("FuelTypeId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("fuel_type");
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("fuel_type_id");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text")
@@ -1221,7 +1221,7 @@ namespace FuelFlow.API.Migrations
 
                     b.HasIndex("ExpirationDate");
 
-                    b.HasIndex("FuelType");
+                    b.HasIndex("FuelTypeId");
 
                     b.HasIndex("Provider");
 
@@ -1233,7 +1233,7 @@ namespace FuelFlow.API.Migrations
                     b.HasIndex("VoucherNumber")
                         .IsUnique();
 
-                    b.HasIndex("Provider", "FuelType", "Liters", "Status");
+                    b.HasIndex("Provider", "FuelTypeId", "Liters", "Status");
 
                     b.ToTable("fuel_vouchers", (string)null);
                 });
@@ -1363,6 +1363,17 @@ namespace FuelFlow.API.Migrations
                         .HasForeignKey("StationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FuelFlow.Features.Vouchers.FuelVoucher", b =>
+                {
+                    b.HasOne("FuelFlow.Features.Stations.SharedModels.FuelTypeEntity", "FuelType")
+                        .WithMany()
+                        .HasForeignKey("FuelTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FuelType");
                 });
 
             modelBuilder.Entity("FuelFlow.Features.Vouchers.VoucherImportError", b =>

@@ -1,3 +1,4 @@
+using FuelFlow.Features.Stations.SharedModels;
 using FuelFlow.Features.Vouchers.Import;
 using FuelFlow.Features.Vouchers.SharedModels;
 
@@ -8,7 +9,8 @@ public class FuelVoucher
     // Existing fields (from original implementation)
     public Guid Id { get; set; }
     public string Provider { get; set; } = null!;
-    public FuelType FuelType { get; set; }
+    public string FuelTypeId { get; set; } = null!;
+    public FuelTypeEntity FuelType { get; set; } = null!;
     public decimal Liters { get; set; }
     public DateOnly ExpirationDate { get; set; }
     public string VoucherNumber { get; set; } = null!;

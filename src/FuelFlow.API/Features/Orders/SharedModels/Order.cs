@@ -1,5 +1,3 @@
-using FuelFlow.Features.Vouchers;
-
 namespace FuelFlow.Features.Orders.SharedModels;
 
 public class Order
@@ -8,7 +6,7 @@ public class Order
     public string UserId { get; set; } = null!;
     public string ProductType { get; set; } = null!;
     public string Provider { get; set; } = null!;
-    public FuelType FuelType { get; set; }
+    public string FuelTypeId { get; set; } = null!;
     public int Liters { get; set; }
     public int Quantity { get; set; }
     public int Price { get; set; }

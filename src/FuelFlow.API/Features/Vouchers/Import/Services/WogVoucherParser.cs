@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using FuelFlow.Features.Vouchers;
+using FuelFlow.Features.Stations.SharedModels;
+using FuelFlow.Persistence;
+using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using ZXing;
@@ -10,6 +13,13 @@ namespace FuelFlow.Features.Vouchers.Import;
 
 public sealed class WogVoucherParser : IVoucherProviderParser
 {
+    private readonly ApplicationDbContext _context;
+
+    public WogVoucherParser(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     private static readonly Regex LitersRegex = new(@"(\d+(?:[.,]\d+)?)\s*(?:л|l)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex DateRegex = new(@"\b(\d{2})[./-](\d{2})[./-](\d{4})\b", RegexOptions.Compiled);
     private static readonly Regex VoucherNumberRegex = new(@"\b\d{16,20}\b", RegexOptions.Compiled);
@@ -50,12 +60,16 @@ public sealed class WogVoucherParser : IVoucherProviderParser
             var liters = ParseLiters(rawText);
             var expirationDate = ParseExpirationDate(rawText);
             var voucherNumber = ParseVoucherNumber(rawText);
-            var fuelType = ParseFuelType(rawText);
+            var fuelTypeName = ParseFuelTypeName(rawText);
 
             var qrPayload = MatchQrToRegion(region, qrResults);
 
-            decimal confidence = 0;
-            if (fuelType != FuelType.Unknown) confidence += 20;
+            // Look up FuelTypeId from database
+            var fuelTypeEntity = await _context.FuelTypes
+                .FirstOrDefaultAsync(f => f.StationId == "wog" && f.Name == fuelTypeName, cancellationToken);
+
+            var fuelTypeId = fuelTypeEntity?.Id ?? "wog-dp";
+            decimal confidence = fuelTypeEntity != null ? 20 : 0;
             if (liters > 0) confidence += 20;
             if (expirationDate != default) confidence += 20;
             if (!string.IsNullOrEmpty(voucherNumber)) confidence += 20;
@@ -64,7 +78,7 @@ public sealed class WogVoucherParser : IVoucherProviderParser
             parsedVouchers.Add(new ParsedVoucher
             {
                 Provider = "WOG",
-                FuelType = fuelType,
+                FuelTypeId = fuelTypeId,
                 Liters = liters,
                 ExpirationDate = expirationDate,
                 VoucherNumber = voucherNumber,
@@ -169,10 +183,10 @@ public sealed class WogVoucherParser : IVoucherProviderParser
         return match.Success ? match.Value : string.Empty;
     }
 
-    private static FuelType ParseFuelType(string text)
+    private static string ParseFuelTypeName(string text)
     {
         var match = FuelTypeRegex.Match(text);
-        if (!match.Success) return FuelType.Unknown;
+        if (!match.Success) return "ДП Mustang";
 
         var raw = match.Groups["fuel"].Value
             .Replace(" ", "")
@@ -183,11 +197,11 @@ public sealed class WogVoucherParser : IVoucherProviderParser
 
         return raw.ToUpperInvariant() switch
         {
-            "A95" or "A95+" or "95" => FuelType.Gasoline95,
-            "A98" or "98" => FuelType.Gasoline98,
-            "ДП" or "Д" => FuelType.Diesel,
-            "ГАЗ" => FuelType.LPG,
-            _ => FuelType.Unknown
+            "A95" or "A95+" or "95" => "A-95 Mustang",
+            "A98" or "98" => "Mustang 100",
+            "ДП" or "Д" => "ДП Mustang",
+            "ГАЗ" => "ГАЗ",
+            _ => "ДП Mustang"
         };
     }
 }

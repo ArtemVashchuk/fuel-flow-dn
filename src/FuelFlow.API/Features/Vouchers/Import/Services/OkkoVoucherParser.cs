@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using FuelFlow.Features.Vouchers;
+using FuelFlow.Persistence;
+using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 
@@ -8,9 +10,16 @@ namespace FuelFlow.Features.Vouchers.Import;
 
 public sealed class OkkoVoucherParser : IVoucherProviderParser
 {
+    private readonly ApplicationDbContext _context;
+    
     private static readonly Regex LitersRegex = new(@"(\d+(?:[.,]\d+)?)\s*(?:л|l)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex DateRegex = new(@"\b(\d{2})[./-](\d{2})[./-](\d{4})\b", RegexOptions.Compiled);
     private static readonly Regex VoucherNumberRegex = new(@"\b\d{16,20}\b", RegexOptions.Compiled);
+
+    public OkkoVoucherParser(ApplicationDbContext context)
+    {
+        _context = context;
+    }
 
     public bool CanParse(ProviderDetectionContext context)
     {
@@ -41,7 +50,6 @@ public sealed class OkkoVoucherParser : IVoucherProviderParser
 
             var rawText = string.Join("\n", lines);
 
-            FuelType fuelType = FuelType.Unknown;
             var liters = ParseLiters(rawText);
             var expirationDate = ParseExpirationDate(rawText);
             var voucherNumber = ParseVoucherNumber(rawText);
@@ -56,11 +64,19 @@ public sealed class OkkoVoucherParser : IVoucherProviderParser
             {
             }
 
-            if (fuelType == FuelType.Unknown && !string.IsNullOrEmpty(qrPayload))
-                fuelType = ParseFuelTypeFromQr(qrPayload);
+            // Parse fuel type from QR
+            string fuelTypeName = "A-95";
+            if (!string.IsNullOrEmpty(qrPayload))
+            {
+                fuelTypeName = ParseFuelTypeNameFromQr(qrPayload);
+            }
 
-            decimal confidence = 0;
-            if (fuelType != FuelType.Unknown) confidence += 20;
+            // Look up FuelTypeId from database
+            var fuelTypeEntity = await _context.FuelTypes
+                .FirstOrDefaultAsync(f => f.StationId == "okko" && f.Name == fuelTypeName, cancellationToken);
+
+            var fuelTypeId = fuelTypeEntity?.Id ?? "okko-dp";
+            decimal confidence = fuelTypeEntity != null ? 20 : 0;
             if (liters > 0) confidence += 20;
             if (expirationDate != default) confidence += 20;
             if (!string.IsNullOrEmpty(voucherNumber)) confidence += 20;
@@ -69,7 +85,7 @@ public sealed class OkkoVoucherParser : IVoucherProviderParser
             parsedVouchers.Add(new ParsedVoucher
             {
                 Provider = "OKKO",
-                FuelType = fuelType,
+                FuelTypeId = fuelTypeId,
                 Liters = liters,
                 ExpirationDate = expirationDate,
                 VoucherNumber = voucherNumber,
@@ -112,19 +128,19 @@ public sealed class OkkoVoucherParser : IVoucherProviderParser
         return match.Success ? match.Value : string.Empty;
     }
 
-    private static FuelType ParseFuelTypeFromQr(string qrPayload)
+    private static string ParseFuelTypeNameFromQr(string qrPayload)
     {
         var match = Regex.Match(qrPayload, @"^(\d+)\$");
         if (match.Success)
         {
             return match.Groups[1].Value switch
             {
-                "9018" or "9518" or "45290" => FuelType.Diesel,
-                "9015" or "9016" or "9515" or "9009" => FuelType.Gasoline95,
-                "9019" or "9020" => FuelType.LPG,
-                _ => FuelType.Unknown
+                "9018" or "9518" or "45290" => "ДП ЄВРО",
+                "9015" or "9016" or "9515" or "9009" => "A-95",
+                "9019" or "9020" => "ГАЗ",
+                _ => "A-95"
             };
         }
-        return FuelType.Unknown;
+        return "A-95";
     }
 }

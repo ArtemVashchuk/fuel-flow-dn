@@ -48,10 +48,9 @@ public sealed class ApplicationDbContext : DbContext, IImportVouchersDbContext
                 .HasMaxLength(50)
                 .IsRequired();
 
-            entity.Property(e => e.FuelType)
-                .HasColumnName("fuel_type")
-                .HasMaxLength(50)
-                .HasConversion<string>()
+            entity.Property(e => e.FuelTypeId)
+                .HasColumnName("fuel_type_id")
+                .HasMaxLength(100)
                 .IsRequired();
 
             entity.Property(e => e.Liters)
@@ -116,9 +115,9 @@ public sealed class ApplicationDbContext : DbContext, IImportVouchersDbContext
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.ExpirationDate);
             entity.HasIndex(e => e.Provider);
-            entity.HasIndex(e => e.FuelType);
+            entity.HasIndex(e => e.FuelTypeId);
             entity.HasIndex(e => e.AssignedToUserId);
-            entity.HasIndex(e => new { e.Provider, e.FuelType, e.Liters, e.Status });
+            entity.HasIndex(e => new { e.Provider, e.FuelTypeId, e.Liters, e.Status });
         });
 
         modelBuilder.Entity<VoucherImport>(entity =>
@@ -445,10 +444,9 @@ public sealed class ApplicationDbContext : DbContext, IImportVouchersDbContext
                 .HasMaxLength(50)
                 .IsRequired();
 
-            entity.Property(e => e.FuelType)
-                .HasColumnName("fuel_type")
-                .HasConversion<string>()
-                .HasMaxLength(50)
+            entity.Property(e => e.FuelTypeId)
+                .HasColumnName("fuel_type_id")
+                .HasMaxLength(100)
                 .IsRequired();
 
             entity.Property(e => e.Liters)
@@ -834,3 +832,5 @@ public sealed class ApplicationDbContext : DbContext, IImportVouchersDbContext
         return base.SaveChangesAsync(cancellationToken);
     }
 }
+
+

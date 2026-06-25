@@ -17,14 +17,17 @@ public sealed class GetInventoryCommandHandler
         GetInventoryCommand command,
         CancellationToken cancellationToken = default)
     {
-        var vouchers = await _context.FuelVouchers.ToListAsync(cancellationToken);
+        var vouchers = await _context.FuelVouchers
+            .Include(v => v.FuelType)
+            .ToListAsync(cancellationToken);
 
 
         var inventory = vouchers
-            .GroupBy(v => new { v.Provider, v.FuelType, v.Liters })
+            .GroupBy(v => new { v.Provider, v.FuelTypeId, FuelTypeName = v.FuelType?.Name ?? v.FuelTypeId, v.Liters })
             .Select(g => new InventoryItemDto(
                 g.Key.Provider,
-                g.Key.FuelType,
+                g.Key.FuelTypeId,
+                g.Key.FuelTypeName,
                 g.Key.Liters,
                 g.Count(v => v.Status == VoucherStatus.Available),
                 g.Count(v => v.Status == VoucherStatus.Assigned),
@@ -33,7 +36,7 @@ public sealed class GetInventoryCommandHandler
                 g.Count()
             ))
             .OrderBy(i => i.Provider)
-            .ThenBy(i => i.FuelType)
+            .ThenBy(i => i.FuelTypeName)
             .ThenBy(i => i.Liters)
             .ToList();
 

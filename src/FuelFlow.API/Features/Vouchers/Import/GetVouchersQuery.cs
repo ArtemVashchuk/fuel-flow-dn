@@ -3,12 +3,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FuelFlow.Features.Vouchers.Import;
 
-public sealed record GetVouchersQuery(int Page = 1, int PageSize = 50);
+public sealed record GetVouchersQuery(int Page = 1, int PageSize = 50, string? FuelTypeId = null);
 
 public sealed record VoucherDto(
     Guid Id,
     string Provider,
-    FuelType FuelType,
+    string FuelTypeId,
+    string FuelTypeName,
     decimal Liters,
     DateOnly ExpirationDate,
     string VoucherNumber,
@@ -36,9 +37,16 @@ public sealed class GetVouchersQueryHandler
 
     public async Task<GetVouchersResponse> HandleAsync(GetVouchersQuery query, CancellationToken cancellationToken)
     {
-        var totalCount = await _context.FuelVouchers.CountAsync(cancellationToken);
+        var queryable = _context.FuelVouchers.AsQueryable();
 
-        var vouchers = await _context.FuelVouchers
+        if (!string.IsNullOrEmpty(query.FuelTypeId))
+        {
+            queryable = queryable.Where(v => v.FuelTypeId == query.FuelTypeId);
+        }
+
+        var totalCount = await queryable.CountAsync(cancellationToken);
+
+        var vouchers = await queryable
             .OrderByDescending(v => v.CreatedAtUtc)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
@@ -47,7 +55,8 @@ public sealed class GetVouchersQueryHandler
         var dtoList = vouchers.Select(v => new VoucherDto(
             v.Id,
             v.Provider,
-            v.FuelType,
+            v.FuelTypeId,
+            v.FuelType?.Name ?? v.FuelTypeId,
             v.Liters,
             v.ExpirationDate,
             v.VoucherNumber,

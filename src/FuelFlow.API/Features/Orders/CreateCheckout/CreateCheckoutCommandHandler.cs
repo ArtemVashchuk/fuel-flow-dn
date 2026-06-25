@@ -2,7 +2,7 @@ using FuelFlow.API.Features.Orders.CreateCheckout.Models;
 using FuelFlow.API.Features.Orders.SharedServices.Monobank;
 using FuelFlow.API.Features.Orders.SharedServices.Monobank.Models;
 using FuelFlow.Features.Orders.SharedModels;
-using FuelFlow.Features.Vouchers;
+using FuelFlow.Features.Stations.SharedModels;
 using FuelFlow.Options;
 using FuelFlow.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -35,14 +35,18 @@ public sealed class CreateCheckoutCommandHandler
     {
         _logger.LogInformation("Creating checkout for user {UserId}", command.UserId);
 
-        if (!TryParseFuelType(command.FuelType, out var fuelTypeEnum))
+        // Validate FuelTypeId exists in database
+        var fuelTypeEntity = await _context.FuelTypes
+            .FirstOrDefaultAsync(f => f.Id == command.FuelTypeId && f.StationId == command.Provider, cancellationToken);
+
+        if (fuelTypeEntity == null)
         {
-            throw new ArgumentException($"Invalid fuel type: {command.FuelType}");
+            throw new ArgumentException($"Invalid fuel type ID: {command.FuelTypeId} for provider {command.Provider}");
         }
 
         var timeWindow = DateTime.UtcNow.ToString("yyyyMMddHHmm").Substring(0, 11);
         var roundedMinute = (DateTime.UtcNow.Minute / 5) * 5;
-        var idempotencyKey = $"{command.UserId}:{command.Provider}:{command.FuelType}:{command.Liters}:{command.Quantity}:{DateTime.UtcNow:yyyyMMddHH}{roundedMinute:D2}";
+        var idempotencyKey = $"{command.UserId}:{command.Provider}:{command.FuelTypeId}:{command.Liters}:{command.Quantity}:{DateTime.UtcNow:yyyyMMddHH}{roundedMinute:D2}";
 
         var existingOrder = await _context.Orders
             .FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey 
@@ -64,9 +68,9 @@ public sealed class CreateCheckoutCommandHandler
         {
             Id = Guid.NewGuid(),
             UserId = command.UserId,
-            ProductType = $"{command.Provider} {command.FuelType} {command.Liters}L",
+            ProductType = $"{command.Provider} {fuelTypeEntity.Name} {command.Liters}L",
             Provider = command.Provider,
-            FuelType = fuelTypeEnum,
+            FuelTypeId = command.FuelTypeId,
             Liters = command.Liters,
             Quantity = command.Quantity,
             Price = command.Price,
@@ -115,30 +119,6 @@ public sealed class CreateCheckoutCommandHandler
             MonobankInvoiceId = order.MonobankInvoiceId,
             PaymentUrl = order.MonobankPaymentUrl
         };
-    }
-
-    private static bool TryParseFuelType(string value, out FuelType fuelType)
-    {
-        if (Enum.TryParse<FuelType>(value, ignoreCase: true, out fuelType))
-        {
-            return true;
-        }
-
-        return value.Trim().ToUpperInvariant() switch
-        {
-            "A95" or "А95" or "А-95" => SetFuelType(FuelType.Gasoline95, out fuelType),
-            "A98" or "А98" or "А-98" => SetFuelType(FuelType.Gasoline98, out fuelType),
-            "DP" or "ДП" or "DT" or "ДТ" or "DIESEL" => SetFuelType(FuelType.Diesel, out fuelType),
-            "LPG" or "ГАЗ" => SetFuelType(FuelType.LPG, out fuelType),
-            "ADBLUE" => SetFuelType(FuelType.AdBlue, out fuelType),
-            _ => false
-        };
-    }
-
-    private static bool SetFuelType(FuelType value, out FuelType fuelType)
-    {
-        fuelType = value;
-        return true;
     }
 }
 

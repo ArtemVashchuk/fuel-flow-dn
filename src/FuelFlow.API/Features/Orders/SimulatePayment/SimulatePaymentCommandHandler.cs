@@ -68,7 +68,7 @@ public sealed class SimulatePaymentCommandHandler
                         orderId = order.Id,
                         userId = order.UserId,
                         provider = order.Provider,
-                        fuelType = order.FuelType,
+                        fuelType = order.FuelTypeId,
                         liters = order.Liters,
                         quantity = order.Quantity
                     }),

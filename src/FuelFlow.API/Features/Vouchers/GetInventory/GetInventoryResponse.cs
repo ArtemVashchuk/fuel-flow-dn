@@ -2,7 +2,8 @@ namespace FuelFlow.Features.Vouchers.GetInventory;
 
 public sealed record InventoryItemDto(
     string Provider,
-    FuelType FuelType,
+    string FuelTypeId,
+    string FuelTypeName,
     decimal Liters,
     int Available,
     int Assigned,

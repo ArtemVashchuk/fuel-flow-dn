@@ -24,7 +24,7 @@ public sealed class GetUserVouchersCommandHandler
             .Select(v => new VoucherDto(
                 v.Id,
                 v.Provider,
-                v.FuelType.ToString(),
+                v.FuelTypeId,
                 v.Liters,
                 v.ExpirationDate,
                 v.VoucherNumber,
