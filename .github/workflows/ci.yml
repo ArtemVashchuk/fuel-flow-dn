@@ -30,7 +30,9 @@ jobs:
         run: dotnet restore FuelFlow.slnx
 
       - name: Build main projects
-        run: dotnet build src/FuelFlow.API src/FuelFlow.JobsWorker --no-restore --configuration Release
+        run: |
+          dotnet build src/FuelFlow.API --no-restore --configuration Release
+          dotnet build src/FuelFlow.JobsWorker --no-restore --configuration Release
 
       - name: Upload unit test coverage
         uses: actions/upload-artifact@v4
