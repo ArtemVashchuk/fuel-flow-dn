@@ -200,7 +200,7 @@ try
     {
         options.SwaggerDoc("v1", new() { Title = "FuelFlow API", Version = "v1" });
         options.CustomSchemaIds(type => type.FullName?.Replace("+", "."));
-        
+
         options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
         {
             Name = "Authorization",

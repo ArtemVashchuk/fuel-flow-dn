@@ -4,7 +4,7 @@ using FuelFlow.Features.Orders.GetUserPurchases;
 using FuelFlow.Features.Orders.SimulatePayment;
 using FuelFlow.Features.Orders.UpdateMonobankInfo;
 using FuelFlow.Features.Orders.SharedModels;
-using FuelFlow.Features.Vouchers;
+using FuelFlow.Features.Stations.SharedModels;
 using FuelFlow.Options;
 using FuelFlow.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,7 @@ using Xunit;
 
 namespace FuelFlow.UnitTests.Orders;
 
-public class OrderCommandHandlersTests
+public class OrderCommandHandlersTests : IDisposable
 {
     private readonly ApplicationDbContext _context;
     private readonly CreateCheckoutCommandHandler _createCheckoutHandler;
@@ -25,23 +25,20 @@ public class OrderCommandHandlersTests
 
     public OrderCommandHandlersTests()
     {
-        // Create in-memory database
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
         _context = new ApplicationDbContext(options);
+        SeedFuelTypes();
 
-        // Create mock loggers
         var createCheckoutLogger = new Mock<ILogger<CreateCheckoutCommandHandler>>().Object;
         var getUserPurchasesLogger = new Mock<ILogger<GetUserPurchasesCommandHandler>>().Object;
         var simulatePaymentLogger = new Mock<ILogger<SimulatePaymentCommandHandler>>().Object;
         var updateMonobankInfoLogger = new Mock<ILogger<UpdateMonobankInfoCommandHandler>>().Object;
 
-        // Create mock Monobank client
         var mockMonobankClient = new Mock<IMonobankClient>().Object;
 
-        // Create mock MonobankOptions
         var mockMonobankOptions = new Mock<IOptions<MonobankOptions>>();
         mockMonobankOptions.Setup(o => o.Value).Returns(new MonobankOptions
         {
@@ -58,6 +55,26 @@ public class OrderCommandHandlersTests
         _updateMonobankInfoHandler = new UpdateMonobankInfoCommandHandler(_context, updateMonobankInfoLogger);
     }
 
+    private void SeedFuelTypes()
+    {
+        var fuelTypes = new[]
+        {
+            new FuelTypeEntity { Id = "okko-dp", Name = "ДП ЄВРО", StationId = "okko", BasePrice = 55, DiscountPrice = 52, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "okko-95", Name = "A-95", StationId = "okko", BasePrice = 55, DiscountPrice = 52, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "okko-p95", Name = "Pulls 95", StationId = "okko", BasePrice = 62, DiscountPrice = 58, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "wog-dp", Name = "ДП Mustang", StationId = "wog", BasePrice = 56, DiscountPrice = 53, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "wog-95", Name = "A-95 Mustang", StationId = "wog", BasePrice = 56, DiscountPrice = 53, CreatedAtUtc = DateTime.UtcNow }
+        };
+        _context.FuelTypes.AddRange(fuelTypes);
+        _context.SaveChanges();
+    }
+
+    public void Dispose()
+    {
+        _context.Database.EnsureDeleted();
+        _context.Dispose();
+    }
+
     [Fact]
     public async Task CreateCheckout_ShouldCreateOrder_WithCorrectDetails()
     {
@@ -66,8 +83,8 @@ public class OrderCommandHandlersTests
         var command = new CreateCheckoutCommand
         {
             UserId = userId,
-            Provider = "OKKO",
-            FuelType = "A95",
+            Provider = "okko",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500
@@ -83,8 +100,8 @@ public class OrderCommandHandlersTests
         var order = await _context.Orders.FindAsync(response.OrderId);
         Assert.NotNull(order);
         Assert.Equal(userId, order.UserId);
-        Assert.Equal("OKKO", order.Provider);
-        Assert.Equal(FuelType.Gasoline95, order.FuelType);
+        Assert.Equal("okko", order.Provider);
+        Assert.Equal("okko-95", order.FuelTypeId);
         Assert.Equal(50, order.Liters);
         Assert.Equal(1, order.Quantity);
         Assert.Equal(2500, order.Price);
@@ -99,8 +116,8 @@ public class OrderCommandHandlersTests
         var command = new CreateCheckoutCommand
         {
             UserId = userId,
-            Provider = "OKKO",
-            FuelType = "A95",
+            Provider = "okko",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500
@@ -125,8 +142,8 @@ public class OrderCommandHandlersTests
         var command = new CreateCheckoutCommand
         {
             UserId = userId,
-            Provider = "OKKO",
-            FuelType = "A95",
+            Provider = "okko",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500
@@ -145,9 +162,9 @@ public class OrderCommandHandlersTests
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            ProductType = "OKKO A95 50L",
-            Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            ProductType = "OKKO A-95 50L",
+            Provider = "okko",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -178,7 +195,7 @@ public class OrderCommandHandlersTests
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -192,7 +209,7 @@ public class OrderCommandHandlersTests
             UserId = userId,
             ProductType = "WOG A98 30L",
             Provider = "WOG",
-            FuelType = FuelType.Gasoline98,
+            FuelTypeId = "okko-p95",
             Liters = 30,
             Quantity = 2,
             Price = 1800,
@@ -226,7 +243,7 @@ public class OrderCommandHandlersTests
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -266,7 +283,7 @@ public class OrderCommandHandlersTests
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -306,7 +323,7 @@ public class OrderCommandHandlersTests
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -333,3 +350,4 @@ public class OrderCommandHandlersTests
         Assert.Equal(MonobankStatus.Success, updatedOrder.MonobankStatus);
     }
 }
+

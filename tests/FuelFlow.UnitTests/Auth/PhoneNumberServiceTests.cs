@@ -83,7 +83,7 @@ public class PhoneNumberServiceTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData(null)]
-    public void Normalize_ShouldThrowArgumentException_WhenPhoneNumberIsNullOrWhitespace(string input)
+    public void Normalize_ShouldThrowArgumentException_WhenPhoneNumberIsNullOrWhitespace(string? input)
     {
         var act = () => _service.Normalize(input);
 

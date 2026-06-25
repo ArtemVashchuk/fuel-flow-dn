@@ -285,7 +285,7 @@ public sealed class FulfillmentService : IFulfillmentService
         {
             // Try to mark as partially fulfilled atomically
             var updatedCount = await _context.Orders
-                .Where(o => o.Id == order.Id && 
+                .Where(o => o.Id == order.Id &&
                            (o.Status == OrderStatus.PendingFulfillment || o.Status == OrderStatus.PartiallyFulfilled))
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(o => o.Status, OrderStatus.PartiallyFulfilled)
@@ -316,7 +316,7 @@ public sealed class FulfillmentService : IFulfillmentService
     private async Task<int> TryMarkOrderFulfilledAsync(Guid orderId, CancellationToken cancellationToken)
     {
         return await _context.Orders
-            .Where(o => o.Id == orderId && 
+            .Where(o => o.Id == orderId &&
                        (o.Status == OrderStatus.PendingFulfillment || o.Status == OrderStatus.PartiallyFulfilled))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(o => o.Status, OrderStatus.Fulfilled)

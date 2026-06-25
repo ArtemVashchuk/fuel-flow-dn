@@ -36,7 +36,7 @@ public sealed class MonobankClient : IMonobankClient
             var payload = new
             {
                 amount = request.Amount,
-                ccy = 980, 
+                ccy = 980,
                 merchantPaymInfo = request.MerchantPaymentInfo,
                 redirectUrl = request.RedirectUrl ?? _options.RedirectUrl,
                 webHookUrl = request.WebhookUrl ?? _options.WebhookUrl,

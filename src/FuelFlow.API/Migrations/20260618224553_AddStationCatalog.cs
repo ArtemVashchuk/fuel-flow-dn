@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace FuelFlow.API.Migrations
 {
     /// <inheritdoc />
-    public partial class AddStationCatalog: Migration
+    public partial class AddStationCatalog : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

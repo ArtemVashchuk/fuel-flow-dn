@@ -45,7 +45,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -57,7 +57,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(1),
             VoucherNumber = "OKKO-12345",
@@ -75,7 +75,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -122,7 +122,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 3,
             Price = 7500,
@@ -136,7 +136,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             {
                 Id = Guid.NewGuid(),
                 Provider = "OKKO",
-                FuelType = FuelType.Gasoline95,
+                FuelTypeId = "okko-95",
                 Liters = 50,
                 ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(1),
                 VoucherNumber = "OKKO-1",
@@ -149,7 +149,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             {
                 Id = Guid.NewGuid(),
                 Provider = "OKKO",
-                FuelType = FuelType.Gasoline95,
+                FuelTypeId = "okko-95",
                 Liters = 50,
                 ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(2),
                 VoucherNumber = "OKKO-2",
@@ -162,7 +162,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             {
                 Id = Guid.NewGuid(),
                 Provider = "OKKO",
-                FuelType = FuelType.Gasoline95,
+                FuelTypeId = "okko-95",
                 Liters = 50,
                 ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(3),
                 VoucherNumber = "OKKO-3",
@@ -181,7 +181,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -222,7 +222,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 2,
             Price = 5000,
@@ -234,7 +234,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5),
             VoucherNumber = "OKKO-EXPIRING",
@@ -248,7 +248,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(6),
             VoucherNumber = "OKKO-FRESH",
@@ -266,7 +266,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -303,7 +303,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 3,
             Price = 7500,
@@ -315,7 +315,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(1),
             VoucherNumber = "OKKO-1",
@@ -333,7 +333,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -373,7 +373,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -390,7 +390,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -425,7 +425,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -441,7 +441,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -476,7 +476,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -488,7 +488,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1),
             VoucherNumber = "OKKO-EXPIRED",
@@ -506,7 +506,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -541,7 +541,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -553,7 +553,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(1),
             VoucherNumber = "OKKO-12345",
@@ -571,7 +571,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                fuelType = order.FuelType,
+                FuelTypeId = order.FuelTypeIdId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -632,7 +632,7 @@ public sealed class FulfillmentServiceTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -647,7 +647,7 @@ public sealed class FulfillmentServiceTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(index),
             VoucherNumber = $"OKKO-{index}",
@@ -668,7 +668,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId,
                 userId,
                 provider = "OKKO",
-                FuelType = FuelType.Gasoline95,
+                FuelTypeId = "okko-95",
                 liters = 50,
                 quantity = 1
             }),
@@ -677,3 +677,4 @@ public sealed class FulfillmentServiceTests : IDisposable
         };
     }
 }
+

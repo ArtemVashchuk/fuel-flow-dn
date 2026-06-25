@@ -41,7 +41,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 2,
             Price = 5000,
@@ -56,7 +56,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
             UserId = userId,
             ProductType = "OKKO Diesel 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Diesel,
+            FuelTypeId = "okko-dp",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -69,7 +69,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -84,7 +84,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-2",
@@ -99,7 +99,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Diesel,
+            FuelTypeId = "okko-dp",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(2)),
             VoucherNumber = "OKKO-3",
@@ -184,7 +184,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -218,7 +218,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -233,7 +233,7 @@ public sealed class SyncCommandHandlerTests : IDisposable
             UserId = userId,
             ProductType = "OKKO Diesel 50L",
             Provider = "OKKO",
-            FuelType = FuelType.Diesel,
+            FuelTypeId = "okko-dp",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -256,3 +256,4 @@ public sealed class SyncCommandHandlerTests : IDisposable
         response.Orders[1].Id.Should().Be(oldOrder.Id);
     }
 }
+

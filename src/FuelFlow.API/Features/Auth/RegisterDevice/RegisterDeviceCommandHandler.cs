@@ -23,7 +23,7 @@ public sealed class RegisterDeviceCommandHandler
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Registering device {DeviceId} for user {UserId}", command.DeviceId, command.UserId);
-        
+
         var existingDevice = await _context.Devices
             .FirstOrDefaultAsync(
                 d => d.DeviceId == command.DeviceId,

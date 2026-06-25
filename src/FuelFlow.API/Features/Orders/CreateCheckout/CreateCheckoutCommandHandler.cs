@@ -49,7 +49,7 @@ public sealed class CreateCheckoutCommandHandler
         var idempotencyKey = $"{command.UserId}:{command.Provider}:{command.FuelTypeId}:{command.Liters}:{command.Quantity}:{DateTime.UtcNow:yyyyMMddHH}{roundedMinute:D2}";
 
         var existingOrder = await _context.Orders
-            .FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey 
+            .FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey
                                       && o.CreatedAtUtc > DateTime.UtcNow.AddHours(-1), cancellationToken);
 
         if (existingOrder != null)

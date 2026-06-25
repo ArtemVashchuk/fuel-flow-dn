@@ -43,7 +43,7 @@ public sealed class FulfillmentServicePartialBackfillTests : IDisposable
             UserId = userId,
             ProductType = "OKKO A95 20L",
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 20,
             Quantity = 2,
             Price = 2000,
@@ -55,7 +55,7 @@ public sealed class FulfillmentServicePartialBackfillTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 20,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(1),
             VoucherNumber = "OKKO-ASSIGNED-1",
@@ -77,7 +77,7 @@ public sealed class FulfillmentServicePartialBackfillTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelTypeId = "okko-95",
             Liters = 20,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(2),
             VoucherNumber = "OKKO-AVAILABLE-2",
@@ -108,3 +108,4 @@ public sealed class FulfillmentServicePartialBackfillTests : IDisposable
         updatedNewVoucher.AssignedToUserId.Should().Be(userId);
     }
 }
+

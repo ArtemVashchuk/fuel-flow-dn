@@ -5,6 +5,7 @@ using FuelFlow.Features.Vouchers.GetUserVouchers;
 using FuelFlow.Features.Vouchers.MarkVoucherAsUsed;
 using FuelFlow.Features.Vouchers.RestoreVoucher;
 using FuelFlow.Features.Vouchers.SharedModels;
+using FuelFlow.Features.Stations.SharedModels;
 using FuelFlow.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +22,21 @@ public sealed class VoucherCommandHandlersTests : IDisposable
             .Options;
 
         _context = new ApplicationDbContext(options);
+        SeedFuelTypes();
+    }
+
+    private void SeedFuelTypes()
+    {
+        var fuelTypes = new[]
+        {
+            new FuelTypeEntity { Id = "okko-dp", Name = "ДП ЄВРО", StationId = "okko", BasePrice = 55, DiscountPrice = 52, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "okko-95", Name = "A-95", StationId = "okko", BasePrice = 55, DiscountPrice = 52, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "okko-p95", Name = "Pulls 95", StationId = "okko", BasePrice = 62, DiscountPrice = 58, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "wog-dp", Name = "ДП Mustang", StationId = "wog", BasePrice = 56, DiscountPrice = 53, CreatedAtUtc = DateTime.UtcNow },
+            new FuelTypeEntity { Id = "wog-95", Name = "A-95 Mustang", StationId = "wog", BasePrice = 56, DiscountPrice = 53, CreatedAtUtc = DateTime.UtcNow }
+        };
+        _context.FuelTypes.AddRange(fuelTypes);
+        _context.SaveChanges();
     }
 
     public void Dispose()
@@ -38,7 +54,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -53,7 +69,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = "okko-dp",
+            FuelTypeId = "okko-dp",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(2)),
             VoucherNumber = "OKKO-2",
@@ -68,7 +84,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(3)),
             VoucherNumber = "OKKO-3",
@@ -154,7 +170,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -191,7 +207,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -223,7 +239,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -256,7 +272,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -292,7 +308,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -324,7 +340,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = "okko-95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -365,4 +381,5 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         };
     }
 }
+
 
