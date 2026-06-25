@@ -108,7 +108,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var request = new CreateCheckoutCommand
         {
             Provider = "OKKO",
-            FuelType = "A95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500,
@@ -134,7 +134,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var request = new CreateCheckoutCommand
         {
             Provider = "OKKO",
-            FuelType = "A95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500
@@ -157,7 +157,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var request = new CreateCheckoutCommand
         {
             Provider = "", // Invalid
-            FuelType = "A95",
+            FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
             Price = 2500
@@ -181,7 +181,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var createRequest = new CreateCheckoutCommand
         {
             Provider = "WOG",
-            FuelType = "A95",
+            FuelTypeId = "okko-95",
             Liters = 30,
             Quantity = 2,
             Price = 1800
@@ -213,7 +213,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var createRequest = new CreateCheckoutCommand
         {
             Provider = "OKKO",
-            FuelType = "Diesel",
+            FuelTypeId = "okko-dp",
             Liters = 40,
             Quantity = 1,
             Price = 2000
@@ -251,7 +251,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var createRequest = new CreateCheckoutCommand
         {
             Provider = "OKKO",
-            FuelType = "A95",
+            FuelTypeId = "okko-95",
             Liters = 25,
             Quantity = 1,
             Price = 1250
@@ -288,7 +288,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var request = new CreateCheckoutCommand
         {
             Provider = "Shell",
-            FuelType = "A95",
+            FuelTypeId = "okko-95",
             Liters = 60,
             Quantity = 1,
             Price = 3000
@@ -305,3 +305,4 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         Assert.NotEqual(Guid.Empty, result.OrderId);
     }
 }
+

@@ -195,7 +195,7 @@ public sealed class FulfillmentService : IFulfillmentService
             var availableVoucher = await _context.FuelVouchers
                 .Where(v => v.Status == VoucherStatus.Available
                          && v.Provider == order.Provider
-                         && v.FuelType == order.FuelType
+                         && v.FuelTypeId == order.FuelTypeId
                          && v.Liters == order.Liters
                          && v.ExpirationDate > DateOnly.FromDateTime(DateTime.UtcNow)
                          && !usedVoucherIds.Contains(v.Id))
@@ -205,8 +205,8 @@ public sealed class FulfillmentService : IFulfillmentService
             if (availableVoucher == null)
             {
                 _logger.LogWarning(
-                    "No available vouchers for order {OrderId} ({Provider} {FuelType} {Liters}L). Newly assigned {Assigned}/{Needed}",
-                    order.Id, order.Provider, order.FuelType, order.Liters, vouchersAssigned, vouchersNeeded);
+                    "No available vouchers for order {OrderId} ({Provider} {FuelTypeId} {Liters}L). Newly assigned {Assigned}/{Needed}",
+                    order.Id, order.Provider, order.FuelTypeId, order.Liters, vouchersAssigned, vouchersNeeded);
                 break;
             }
 

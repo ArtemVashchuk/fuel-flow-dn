@@ -38,7 +38,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -53,7 +53,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Diesel,
+            FuelType = "okko-dp",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(2)),
             VoucherNumber = "OKKO-2",
@@ -68,7 +68,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = Guid.NewGuid(),
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(3)),
             VoucherNumber = "OKKO-3",
@@ -112,11 +112,11 @@ public sealed class VoucherCommandHandlersTests : IDisposable
     {
         var vouchers = new[]
         {
-            CreateVoucher("OKKO", FuelType.Gasoline95, 50, VoucherStatus.Available),
-            CreateVoucher("OKKO", FuelType.Gasoline95, 50, VoucherStatus.Assigned),
-            CreateVoucher("OKKO", FuelType.Gasoline95, 50, VoucherStatus.Used),
-            CreateVoucher("OKKO", FuelType.Diesel, 50, VoucherStatus.Available),
-            CreateVoucher("WOG", FuelType.Gasoline95, 50, VoucherStatus.Available)
+            CreateVoucher("OKKO", "okko-95", 50, VoucherStatus.Available),
+            CreateVoucher("OKKO", "okko-95", 50, VoucherStatus.Assigned),
+            CreateVoucher("OKKO", "okko-95", 50, VoucherStatus.Used),
+            CreateVoucher("OKKO", "okko-dp", 50, VoucherStatus.Available),
+            CreateVoucher("WOG", "wog-95", 50, VoucherStatus.Available)
         };
 
         _context.FuelVouchers.AddRange(vouchers);
@@ -129,17 +129,17 @@ public sealed class VoucherCommandHandlersTests : IDisposable
 
         response.Inventory.Should().HaveCount(3);
 
-        var okkoA95 = response.Inventory.First(i => i.Provider == "OKKO" && i.FuelType == FuelType.Gasoline95);
+        var okkoA95 = response.Inventory.First(i => i.Provider == "OKKO" && i.FuelTypeId == "okko-95");
         okkoA95.Available.Should().Be(1);
         okkoA95.Assigned.Should().Be(1);
         okkoA95.Used.Should().Be(1);
         okkoA95.Total.Should().Be(3);
 
-        var okkoDiesel = response.Inventory.First(i => i.Provider == "OKKO" && i.FuelType == FuelType.Diesel);
+        var okkoDiesel = response.Inventory.First(i => i.Provider == "OKKO" && i.FuelTypeId == "okko-dp");
         okkoDiesel.Available.Should().Be(1);
         okkoDiesel.Total.Should().Be(1);
 
-        var wogA95 = response.Inventory.First(i => i.Provider == "WOG");
+        var wogA95 = response.Inventory.First(i => i.Provider == "WOG" && i.FuelTypeId == "wog-95");
         wogA95.Available.Should().Be(1);
         wogA95.Total.Should().Be(1);
     }
@@ -154,7 +154,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -191,7 +191,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -223,7 +223,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -256,7 +256,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -292,7 +292,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -324,7 +324,7 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         {
             Id = voucherId,
             Provider = "OKKO",
-            FuelType = FuelType.Gasoline95,
+            FuelType = "okko-95",
             Liters = 50,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = "OKKO-1",
@@ -347,13 +347,13 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         response.Message.Should().Contain("cannot be restored");
     }
 
-    private FuelVoucher CreateVoucher(string provider, FuelType fuelType, decimal liters, VoucherStatus status)
+    private FuelVoucher CreateVoucher(string provider, string fuelTypeId, decimal liters, VoucherStatus status)
     {
         return new FuelVoucher
         {
             Id = Guid.NewGuid(),
             Provider = provider,
-            FuelType = fuelType,
+            FuelTypeId = fuelTypeId,
             Liters = liters,
             ExpirationDate = DateOnly.FromDateTime(DateTime.UtcNow.AddMonths(1)),
             VoucherNumber = $"{provider}-{Guid.NewGuid().ToString()[..8]}",
@@ -365,3 +365,4 @@ public sealed class VoucherCommandHandlersTests : IDisposable
         };
     }
 }
+
