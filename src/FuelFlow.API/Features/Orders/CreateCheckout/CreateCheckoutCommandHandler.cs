@@ -35,6 +35,11 @@ public sealed class CreateCheckoutCommandHandler
     {
         _logger.LogInformation("Creating checkout for user {UserId}", command.UserId);
 
+        if (string.IsNullOrWhiteSpace(command.UserId))
+        {
+            throw new ArgumentException("UserId is required", nameof(command));
+        }
+
         // Validate FuelTypeId exists in database
         var fuelTypeEntity = await _context.FuelTypes
             .FirstOrDefaultAsync(f => f.Id == command.FuelTypeId && f.StationId == command.Provider, cancellationToken);
