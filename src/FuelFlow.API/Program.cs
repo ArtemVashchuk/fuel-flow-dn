@@ -39,7 +39,13 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    if (!builder.Environment.IsEnvironment("Testing"))
+    if (builder.Environment.IsEnvironment("Testing"))
+    {
+        // Skip all Serilog initialization in Testing environment to avoid
+        // "logger already frozen" errors when running multiple test collections
+        // in the same process (e.g., xUnit test parallelization).
+    }
+    else
     {
         try
         {
@@ -49,13 +55,9 @@ try
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("already frozen", StringComparison.OrdinalIgnoreCase))
         {
-            // Test hosts may initialize Program multiple times in the same process.
-            // Reusing existing logger avoids startup failure in integration tests.
+            // Host may initialize Program multiple times; reuse existing logger.
         }
-    }
 
-    if (!builder.Environment.IsEnvironment("Testing"))
-    {
         builder.Services.AddSerilog((services, configuration) => configuration
             .ReadFrom.Configuration(builder.Configuration)
             .ReadFrom.Services(services)
