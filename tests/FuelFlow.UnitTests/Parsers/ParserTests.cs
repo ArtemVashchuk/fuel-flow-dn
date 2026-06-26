@@ -291,7 +291,7 @@ public class ParserTests : IDisposable
         parsed.Liters.Should().Be(10m);
         parsed.ExpirationDate.Should().Be(new DateOnly(2026, 5, 13));
         parsed.VoucherNumber.Should().Be("10094100096856672796");
-        parsed.Confidence.Should().Be(80m);
+        parsed.Confidence.Should().Be(100m);
     }
 
     [Fact]

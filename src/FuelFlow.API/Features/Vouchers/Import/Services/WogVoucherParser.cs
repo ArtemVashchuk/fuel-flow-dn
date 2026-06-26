@@ -5,9 +5,7 @@ using FuelFlow.Features.Stations.SharedModels;
 using FuelFlow.Persistence;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using ZXing;
-using ZXing.ImageSharp;
+using SixLabors.ImageSharp.Processing;
 
 namespace FuelFlow.Features.Vouchers.Import;
 
@@ -40,8 +38,6 @@ public sealed class WogVoucherParser : IVoucherProviderParser
         var parsedVouchers = new List<ParsedVoucher>();
         var regions = context.VoucherRegions.ToList();
 
-        var qrResults = DecodeAllQrCodes(context.PageRender.Image);
-
         foreach (var region in regions)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -62,7 +58,15 @@ public sealed class WogVoucherParser : IVoucherProviderParser
             var voucherNumber = ParseVoucherNumber(rawText);
             var fuelTypeName = ParseFuelTypeName(rawText);
 
-            var qrPayload = MatchQrToRegion(region, qrResults);
+            string? qrPayload = null;
+            try
+            {
+                using var croppedImage = context.PageRender.Image.Clone(x => x.Crop(region.Bounds));
+                qrPayload = context.QrDecoder.Decode(croppedImage);
+            }
+            catch (Exception)
+            {
+            }
 
             // Look up FuelTypeId from database
             var fuelTypeEntity = await _context.FuelTypes
@@ -89,68 +93,6 @@ public sealed class WogVoucherParser : IVoucherProviderParser
         }
 
         return await Task.FromResult(parsedVouchers);
-    }
-
-    private static IReadOnlyList<Result> DecodeAllQrCodes(Image pageImage)
-    {
-        using var imageRgba32 = pageImage.CloneAs<Rgba32>();
-        var reader = new ZXing.ImageSharp.BarcodeReader<Rgba32>
-        {
-            AutoRotate = true,
-            Options = new ZXing.Common.DecodingOptions
-            {
-                TryHarder = true,
-                TryInverted = true,
-                PossibleFormats = new[] { BarcodeFormat.QR_CODE },
-                ReturnCodabarStartEnd = true
-            }
-        };
-        var results = reader.DecodeMultiple(imageRgba32) ?? Array.Empty<Result>();
-        LogQrMetadata(results);
-        return results;
-    }
-
-    private static void LogQrMetadata(IReadOnlyList<Result> results)
-    {
-        foreach (var r in results)
-        {
-            var version = r.ResultMetadata?.TryGetValue(ResultMetadataType.ISSUE_NUMBER, out var v) == true ? v : "?";
-            var ecc = r.ResultMetadata?.TryGetValue(ResultMetadataType.ERROR_CORRECTION_LEVEL, out var e) == true ? e : "?";
-            var mask = r.ResultMetadata?.TryGetValue(ResultMetadataType.ORIENTATION, out var m) == true ? m : "?";
-            var mode = r.ResultMetadata?.TryGetValue(ResultMetadataType.PDF417_EXTRA_METADATA, out var mo) == true ? mo : "?";
-            Console.WriteLine($"[QR META] Payload: {r.Text}, Version: {version}, ECC: {ecc}, Mask: {mask}, Mode: {mode}");
-        }
-    }
-
-    private static string? MatchQrToRegion(VoucherRegion region, IReadOnlyList<Result> qrResults)
-    {
-        if (qrResults.Count == 0) return null;
-
-        var regionCenterX = region.Bounds.X + region.Bounds.Width / 2;
-        var regionCenterY = region.Bounds.Y + region.Bounds.Height / 2;
-
-        Result? bestMatch = null;
-        double bestDistance = double.MaxValue;
-
-        foreach (var result in qrResults)
-        {
-            if (result.ResultPoints == null || result.ResultPoints.Length == 0) continue;
-
-            var qrCenterX = result.ResultPoints.Average(p => p.X);
-            var qrCenterY = result.ResultPoints.Average(p => p.Y);
-
-            var dx = qrCenterX - regionCenterX;
-            var dy = qrCenterY - regionCenterY;
-            var distance = Math.Sqrt(dx * dx + dy * dy);
-
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                bestMatch = result;
-            }
-        }
-
-        return bestMatch?.Text;
     }
 
     private static decimal ParseLiters(string text)
