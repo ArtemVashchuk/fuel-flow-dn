@@ -13,8 +13,7 @@ namespace FuelFlow.IntegrationTests;
 
 public sealed class TestDatabaseFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    public PostgreSqlContainer DbContainer { get; } = new PostgreSqlBuilder()
-        .WithImage("postgres:16-alpine")
+    public PostgreSqlContainer DbContainer { get; } = new PostgreSqlBuilder("postgres:16-alpine")
         .WithDatabase("fuelflow_test")
         .WithUsername("postgres")
         .WithPassword("postgres")
