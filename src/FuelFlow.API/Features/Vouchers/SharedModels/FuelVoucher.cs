@@ -6,7 +6,6 @@ namespace FuelFlow.Features.Vouchers;
 
 public class FuelVoucher
 {
-    // Existing fields (from original implementation)
     public Guid Id { get; set; }
     public string Provider { get; set; } = null!;
     public string FuelTypeId { get; set; } = null!;
@@ -17,7 +16,6 @@ public class FuelVoucher
     public string QrPayload { get; set; } = null!;
     public DateTime CreatedAtUtc { get; set; }
 
-    // New fields for enhanced functionality
     public VoucherStatus Status { get; set; }
     public string? FuelSubtype { get; set; }
     public string? RedemptionRules { get; set; }

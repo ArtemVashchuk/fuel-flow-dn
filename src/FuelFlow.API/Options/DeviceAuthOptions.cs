@@ -9,15 +9,10 @@ public sealed class DeviceAuthOptions
 
     public int SignatureNonceTtlSeconds { get; set; } = 60;
 
-    public int TimestampToleranceMs { get; set; } = 300000; // 5 minutes
+    public int TimestampToleranceMs { get; set; } = 300000;
 
     public bool AllowDevelopmentBypass { get; set; } = true;
 
-    /// <summary>
-    /// List of endpoint patterns that require device signatures in production.
-    /// Supports wildcards: "/api/orders/*", "/api/device/*"
-    /// Empty list means no endpoints require signatures.
-    /// </summary>
     public List<string> RequireSignatureForEndpoints { get; set; } = new()
     {
         "/api/orders/checkout",

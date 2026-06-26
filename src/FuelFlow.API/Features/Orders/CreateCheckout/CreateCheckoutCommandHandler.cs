@@ -40,7 +40,6 @@ public sealed class CreateCheckoutCommandHandler
             throw new ArgumentException("UserId is required", nameof(command));
         }
 
-        // Validate FuelTypeId exists in database
         var fuelTypeEntity = await _context.FuelTypes
             .FirstOrDefaultAsync(f => f.Id == command.FuelTypeId && f.StationId == command.Provider, cancellationToken);
 
@@ -86,12 +85,11 @@ public sealed class CreateCheckoutCommandHandler
 
         _context.Orders.Add(order);
 
-        // Create Monobank invoice
         try
         {
             var invoiceRequest = new MonobankInvoiceRequest
             {
-                Amount = command.Price * 100, // Convert UAH to kopecks (e.g., 100.00 UAH = 10000 kopecks)
+                Amount = command.Price * 100,
                 MerchantPaymentInfo = $"FuelFlow Order {order.Id}",
                 RedirectUrl = _monobankOptions.RedirectUrl,
                 WebhookUrl = _monobankOptions.WebhookUrl

@@ -41,9 +41,6 @@ try
 
     if (builder.Environment.IsEnvironment("Testing"))
     {
-        // Skip all Serilog initialization in Testing environment to avoid
-        // "logger already frozen" errors when running multiple test collections
-        // in the same process (e.g., xUnit test parallelization).
     }
     else
     {
@@ -55,7 +52,6 @@ try
         }
         catch (InvalidOperationException ex) when (ex.Message.Contains("already frozen", StringComparison.OrdinalIgnoreCase))
         {
-            // Host may initialize Program multiple times; reuse existing logger.
         }
 
         builder.Services.AddSerilog((services, configuration) => configuration
@@ -103,12 +99,10 @@ try
     builder.Services.AddScoped<VerifyCodeCommandHandler>();
     builder.Services.AddScoped<RefreshTokenCommandHandler>();
 
-    // Device Auth Command Handlers
     builder.Services.AddScoped<RegisterDeviceCommandHandler>();
     builder.Services.AddScoped<GenerateChallengeCommandHandler>();
     builder.Services.AddScoped<VerifyChallengeCommandHandler>();
 
-    // Cache Service (in-memory for now, replace with Redis in production)
     builder.Services.AddSingleton<ICacheService, InMemoryCacheService>();
 
     builder.Services.AddScoped<IPhoneNumberService, PhoneNumberService>();
@@ -124,36 +118,29 @@ try
 
     builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
-    // Order Command Handlers
     builder.Services.AddScoped<CreateCheckoutCommandHandler>();
     builder.Services.AddScoped<GetUserPurchasesCommandHandler>();
     builder.Services.AddScoped<SimulatePaymentCommandHandler>();
     builder.Services.AddScoped<UpdateMonobankInfoCommandHandler>();
 
-    // Voucher Command Handlers
     builder.Services.AddScoped<GetUserVouchersCommandHandler>();
     builder.Services.AddScoped<GetInventoryCommandHandler>();
     builder.Services.AddScoped<MarkVoucherAsUsedCommandHandler>();
     builder.Services.AddScoped<RestoreVoucherCommandHandler>();
 
-    // Sync Command Handlers
     builder.Services.AddScoped<GetSyncCommandHandler>();
 
-    // Monobank Webhook Handler
     builder.Services.AddScoped<ProcessMonobankWebhookCommandHandler>();
 
-    // Monobank Service - conditional registration based on configuration
     var monobankOptions = builder.Configuration.GetSection(MonobankOptions.SectionName).Get<MonobankOptions>();
     var isTesting = builder.Environment.IsEnvironment("Testing");
     if (monobankOptions?.Enabled == true)
     {
-        // Production: Use real Monobank API client
         builder.Services.AddHttpClient<IMonobankClient, MonobankClient>();
         if (!isTesting) Log.Information("Monobank integration enabled: Using real MonobankClient");
     }
     else
     {
-        // Development: Use mock Monobank client
         builder.Services.AddScoped<IMonobankClient, MockMonobankClient>();
         if (!isTesting) Log.Warning("Monobank integration disabled: Using MockMonobankClient (development mode)");
     }
@@ -265,10 +252,7 @@ finally
     }
     catch (InvalidOperationException ex) when (ex.Message.Contains("already frozen", StringComparison.OrdinalIgnoreCase))
     {
-        // When hosted by integration test infrastructure, logger lifecycle can be reused across hosts.
-        // Ignore duplicate close attempts.
     }
 }
 
-// Make Program accessible to integration tests
 public partial class Program { }

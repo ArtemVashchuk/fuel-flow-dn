@@ -81,7 +81,6 @@ public sealed class WogVoucherParser : IVoucherProviderParser
                 }
             }
 
-            // Look up FuelTypeId from database
             var fuelTypeEntity = await _context.FuelTypes
                 .FirstOrDefaultAsync(f => f.StationId == "wog" && f.Name == fuelTypeName, cancellationToken);
 

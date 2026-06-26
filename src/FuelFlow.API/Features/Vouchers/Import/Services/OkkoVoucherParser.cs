@@ -64,14 +64,12 @@ public sealed class OkkoVoucherParser : IVoucherProviderParser
             {
             }
 
-            // Parse fuel type from QR
             string fuelTypeName = "A-95";
             if (!string.IsNullOrEmpty(qrPayload))
             {
                 fuelTypeName = ParseFuelTypeNameFromQr(qrPayload);
             }
 
-            // Look up FuelTypeId from database
             var fuelTypeEntity = await _context.FuelTypes
                 .FirstOrDefaultAsync(f => f.StationId == "okko" && f.Name == fuelTypeName, cancellationToken);
 
