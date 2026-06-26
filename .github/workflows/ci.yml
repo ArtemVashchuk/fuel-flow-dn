@@ -35,7 +35,9 @@ jobs:
           dotnet build src/FuelFlow.JobsWorker --no-restore --configuration Release
 
       - name: Run unit tests
-        run: dotnet test tests/FuelFlow.UnitTests tests/FuelFlow.JobsWorker.UnitTests --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory coverage/unit
+        run: |
+          dotnet test tests/FuelFlow.UnitTests --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory coverage/unit
+          dotnet test tests/FuelFlow.JobsWorker.UnitTests --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory coverage/unit
 
       - name: Upload unit test coverage
         uses: actions/upload-artifact@v4.6.2
