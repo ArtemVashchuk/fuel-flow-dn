@@ -150,9 +150,9 @@ jobs:
 
       - name: Test Docker image
         run: |
-          docker run --rm --network host fuelflow-api:test --version
-        env:
-          Database__ConnectionString: Host=localhost;Port=5432;Database=fuelflow;Username=postgres;Password=postgres
+          docker run --rm --network host \
+            -e Database__ConnectionString="Host=localhost;Port=5432;Database=fuelflow;Username=postgres;Password=postgres" \
+            fuelflow-api:test --version
 
   summary:
     runs-on: ubuntu-latest
