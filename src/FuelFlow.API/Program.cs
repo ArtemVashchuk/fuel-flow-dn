@@ -144,17 +144,18 @@ try
 
     // Monobank Service - conditional registration based on configuration
     var monobankOptions = builder.Configuration.GetSection(MonobankOptions.SectionName).Get<MonobankOptions>();
+    var isTesting = builder.Environment.IsEnvironment("Testing");
     if (monobankOptions?.Enabled == true)
     {
         // Production: Use real Monobank API client
         builder.Services.AddHttpClient<IMonobankClient, MonobankClient>();
-        Log.Information("Monobank integration enabled: Using real MonobankClient");
+        if (!isTesting) Log.Information("Monobank integration enabled: Using real MonobankClient");
     }
     else
     {
         // Development: Use mock Monobank client
         builder.Services.AddScoped<IMonobankClient, MockMonobankClient>();
-        Log.Warning("Monobank integration disabled: Using MockMonobankClient (development mode)");
+        if (!isTesting) Log.Warning("Monobank integration disabled: Using MockMonobankClient (development mode)");
     }
 
     var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();

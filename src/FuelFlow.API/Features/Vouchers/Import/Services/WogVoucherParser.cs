@@ -68,6 +68,19 @@ public sealed class WogVoucherParser : IVoucherProviderParser
             {
             }
 
+            if (string.IsNullOrEmpty(qrPayload))
+            {
+                try
+                {
+                    var expanded = ExpandBounds(region.Bounds, context.PageRender.Image);
+                    using var expandedCrop = context.PageRender.Image.Clone(x => x.Crop(expanded));
+                    qrPayload = context.QrDecoder.Decode(expandedCrop);
+                }
+                catch (Exception)
+                {
+                }
+            }
+
             // Look up FuelTypeId from database
             var fuelTypeEntity = await _context.FuelTypes
                 .FirstOrDefaultAsync(f => f.StationId == "wog" && f.Name == fuelTypeName, cancellationToken);
@@ -93,6 +106,16 @@ public sealed class WogVoucherParser : IVoucherProviderParser
         }
 
         return await Task.FromResult(parsedVouchers);
+    }
+
+    private static Rectangle ExpandBounds(Rectangle bounds, Image pageImage)
+    {
+        var padding = Math.Max(bounds.Width, bounds.Height) / 2;
+        var x = Math.Max(0, bounds.X - padding);
+        var y = Math.Max(0, bounds.Y - padding);
+        var w = Math.Min(pageImage.Width - x, bounds.Width + padding * 2);
+        var h = Math.Min(pageImage.Height - y, bounds.Height + padding * 2);
+        return new Rectangle(x, y, w, h);
     }
 
     private static decimal ParseLiters(string text)
