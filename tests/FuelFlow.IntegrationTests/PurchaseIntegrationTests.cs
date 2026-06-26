@@ -107,7 +107,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
 
         var request = new CreateCheckoutCommand
         {
-            Provider = "OKKO",
+            Provider = "okko",
             FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
@@ -133,7 +133,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         // Arrange
         var request = new CreateCheckoutCommand
         {
-            Provider = "OKKO",
+            Provider = "okko",
             FuelTypeId = "okko-95",
             Liters = 50,
             Quantity = 1,
@@ -180,8 +180,8 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         // Create a purchase first
         var createRequest = new CreateCheckoutCommand
         {
-            Provider = "WOG",
-            FuelTypeId = "okko-95",
+            Provider = "wog",
+            FuelTypeId = "wog-95",
             Liters = 30,
             Quantity = 2,
             Price = 1800
@@ -199,7 +199,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         var purchases = await response.Content.ReadFromJsonAsync<List<PurchaseDto>>();
         Assert.NotNull(purchases);
         Assert.NotEmpty(purchases);
-        Assert.Contains(purchases, p => p.Provider == "WOG");
+        Assert.Contains(purchases, p => p.Provider == "wog");
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         // Create order
         var createRequest = new CreateCheckoutCommand
         {
-            Provider = "OKKO",
+            Provider = "okko",
             FuelTypeId = "okko-dp",
             Liters = 40,
             Quantity = 1,
@@ -250,7 +250,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
         // Create order
         var createRequest = new CreateCheckoutCommand
         {
-            Provider = "OKKO",
+            Provider = "okko",
             FuelTypeId = "okko-95",
             Liters = 25,
             Quantity = 1,
@@ -287,7 +287,7 @@ public class PurchaseIntegrationTests : IClassFixture<TestDatabaseFixture>
 
         var request = new CreateCheckoutCommand
         {
-            Provider = "Shell",
+            Provider = "okko",
             FuelTypeId = "okko-95",
             Liters = 60,
             Quantity = 1,
