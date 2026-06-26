@@ -36,9 +36,14 @@ public sealed class SendCodeCommandHandler
     {
         var phoneNumber = _phoneNumberService.Normalize(command.PhoneNumber);
 
-        await _context.VerificationCodes
+        var unusedCodes = await _context.VerificationCodes
             .Where(v => v.PhoneNumber == phoneNumber && !v.IsUsed)
-            .ExecuteUpdateAsync(s => s.SetProperty(v => v.IsUsed, true), cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        foreach (var existingCode in unusedCodes)
+        {
+            existingCode.IsUsed = true;
+        }
 
         var code = _environment.IsDevelopment() ? "000000" : GenerateCode();
         var verificationCode = new VerificationCode

@@ -79,6 +79,9 @@ jobs:
           dotnet build src/FuelFlow.API --no-restore --configuration Release
           dotnet build src/FuelFlow.JobsWorker --no-restore --configuration Release
 
+      - name: Build integration tests
+        run: dotnet build tests/FuelFlow.IntegrationTests --no-restore --configuration Release
+
       - name: Run integration tests
         run: dotnet test tests/FuelFlow.IntegrationTests --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory coverage/integration
         env:

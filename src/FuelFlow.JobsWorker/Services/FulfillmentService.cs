@@ -283,18 +283,18 @@ public sealed class FulfillmentService : IFulfillmentService
         }
         else if (totalAssigned > 0)
         {
-            // Try to mark as partially fulfilled atomically
-            var updatedCount = await _context.Orders
-                .Where(o => o.Id == order.Id &&
-                           (o.Status == OrderStatus.PendingFulfillment || o.Status == OrderStatus.PartiallyFulfilled))
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(o => o.Status, OrderStatus.PartiallyFulfilled)
-                    .SetProperty(o => o.FulfilledAtUtc, (DateTime?)null),
-                    cancellationToken);
+            var orderToUpdate = await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == order.Id &&
+                           (o.Status == OrderStatus.PendingFulfillment || o.Status == OrderStatus.PartiallyFulfilled),
+                           cancellationToken);
 
-            if (updatedCount > 0)
+            if (orderToUpdate != null)
             {
-                _logger.LogWarning(
+                orderToUpdate.Status = OrderStatus.PartiallyFulfilled;
+                orderToUpdate.FulfilledAtUtc = null;
+                await _context.SaveChangesAsync(cancellationToken);
+
+                _logger.LogInformation(
                     "Order {OrderId} partially fulfilled: {Assigned}/{Needed} vouchers assigned",
                     order.Id, totalAssigned, order.Quantity);
             }
@@ -315,28 +315,33 @@ public sealed class FulfillmentService : IFulfillmentService
     /// </summary>
     private async Task<int> TryMarkOrderFulfilledAsync(Guid orderId, CancellationToken cancellationToken)
     {
-        return await _context.Orders
-            .Where(o => o.Id == orderId &&
-                       (o.Status == OrderStatus.PendingFulfillment || o.Status == OrderStatus.PartiallyFulfilled))
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(o => o.Status, OrderStatus.Fulfilled)
-                .SetProperty(o => o.FulfilledAtUtc, DateTime.UtcNow),
-                cancellationToken);
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(o => o.Id == orderId &&
+                       (o.Status == OrderStatus.PendingFulfillment || o.Status == OrderStatus.PartiallyFulfilled),
+                       cancellationToken);
+
+        if (order == null)
+            return 0;
+
+        order.Status = OrderStatus.Fulfilled;
+        order.FulfilledAtUtc = DateTime.UtcNow;
+        await _context.SaveChangesAsync(cancellationToken);
+        return 1;
     }
 
-    /// <summary>
-    /// Atomically assigns a voucher to a user (only if still Available).
-    /// Returns number of rows updated (0 or 1).
-    /// Multiple instances cannot race on this - only one will succeed.
-    /// </summary>
     private async Task<int> TryAssignVoucherAsync(Guid voucherId, string userId, CancellationToken cancellationToken)
     {
-        return await _context.FuelVouchers
-            .Where(v => v.Id == voucherId && v.Status == VoucherStatus.Available)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(v => v.Status, VoucherStatus.Assigned)
-                .SetProperty(v => v.AssignedToUserId, userId)
-                .SetProperty(v => v.UpdatedAtUtc, DateTime.UtcNow),
-                cancellationToken);
+        var voucher = await _context.FuelVouchers
+            .FirstOrDefaultAsync(v => v.Id == voucherId && v.Status == VoucherStatus.Available,
+                       cancellationToken);
+
+        if (voucher == null)
+            return 0;
+
+        voucher.Status = VoucherStatus.Assigned;
+        voucher.AssignedToUserId = userId;
+        voucher.UpdatedAtUtc = DateTime.UtcNow;
+        await _context.SaveChangesAsync(cancellationToken);
+        return 1;
     }
 }

@@ -75,7 +75,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -181,7 +181,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -266,7 +266,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -333,7 +333,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -390,7 +390,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -441,7 +441,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -506,7 +506,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
@@ -571,7 +571,7 @@ public sealed class FulfillmentServiceTests : IDisposable
                 orderId = order.Id,
                 userId = order.UserId,
                 provider = order.Provider,
-                FuelTypeId = order.FuelTypeIdId,
+                FuelTypeId = order.FuelTypeId,
                 liters = order.Liters,
                 quantity = order.Quantity
             }),
