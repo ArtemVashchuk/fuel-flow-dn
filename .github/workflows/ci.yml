@@ -125,6 +125,21 @@ jobs:
       contents: read
     needs: [build-and-test, code-quality]
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fuelflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -135,7 +150,9 @@ jobs:
 
       - name: Test Docker image
         run: |
-          docker run --rm fuelflow-api:test --version
+          docker run --rm --network host fuelflow-api:test --version
+        env:
+          Database__ConnectionString: Host=localhost;Port=5432;Database=fuelflow;Username=postgres;Password=postgres
 
   summary:
     runs-on: ubuntu-latest
