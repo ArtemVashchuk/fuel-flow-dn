@@ -19,7 +19,7 @@
     </PackageReference>
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.1" />
-    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+    <PackageReference Include="Microsoft.OpenApi" Version="3.9.0" />
     
     <!-- Shared packages from Application and Infrastructure -->
     <PackageReference Include="AutoMapper" Version="16.1.1" />
