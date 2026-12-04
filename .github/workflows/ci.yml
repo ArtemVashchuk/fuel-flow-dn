@@ -35,7 +35,7 @@ jobs:
           dotnet build src/FuelFlow.JobsWorker --no-restore --configuration Release
 
       - name: Upload unit test coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-coverage
           path: coverage/unit/
@@ -88,7 +88,7 @@ jobs:
           Database__ConnectionString: Host=localhost;Port=5432;Database=fuelflow;Username=postgres;Password=postgres
 
       - name: Upload integration test coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integration-coverage
           path: coverage/integration/
